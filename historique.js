@@ -10,23 +10,33 @@ function ah() {
 
     for (let i = operations.length - 1; i >= 0; i--) {
         let op = operations[i];
-        html += `<div style="border: 2px solid #2c3e50; margin-bottom: 15px; padding: 10px; border-radius: 8px; background: #f9f9f9;">`;
-        html += `<h4 style="background: #2c3e50; color: white; padding: 8px; margin-top: 0; border-radius: 4px;">Opération du : ${op.date}</h4>`;
+        
+        // On met un fond blanc obligatoire pour le PDF
+        html += `<div id="op-${i}" style="border: 2px solid #2c3e50; margin-bottom: 15px; padding: 15px; border-radius: 8px; background: #ffffff;">`;
+        html += `<h3 style="background: #2c3e50; color: white; padding: 8px; margin-top: 0; border-radius: 4px; text-align: center;">Reçu d'achat : ${op.date}</h3>`;
+        
+        html += `<table style="width: 100%; border-collapse: collapse; margin-bottom: 10px;">`;
+        html += `<tr style="background: #eee;"><th style="padding: 5px; text-align: left;">Produit</th><th style="padding: 5px; text-align: right;">Prix</th><th style="padding: 5px; text-align: center;">Qté</th><th style="padding: 5px; text-align: right;">Total</th></tr>`;
         
         op.produits.forEach(p => {
-            html += `<p style="margin: 5px 0; border-bottom: 1px dashed #ddd;">- ${p.n} : ${p.q} x ${p.p} ${p.devise} = <b>${p.totalLigne} ${p.devise}</b></p>`;
+            html += `<tr style="border-bottom: 1px solid #ddd;">
+                        <td style="padding: 8px;">${p.n}</td>
+                        <td style="padding: 8px; text-align: right;">${p.p} ${p.devise}</td>
+                        <td style="padding: 8px; text-align: center;">${p.q}</td>
+                        <td style="padding: 8px; text-align: right; font-weight: bold;">${p.totalLigne} ${p.devise}</td>
+                     </tr>`;
         });
+        html += `</table>`;
 
-        html += `<hr>`;
-        html += `<p style="color: green; font-weight: bold; text-align: right;">TOTAL : ${op.total} ${op.devise}</p>`;
+        html += `<h3 style="color: green; text-align: right; margin: 5px 0;">TOTAL : ${op.total} ${op.devise}</h3>`;
         
         if (op.taux > 0) {
             let conversion = op.devise === 'FC' ? (op.total / op.taux).toFixed(2) + ' $' : (op.total * op.taux) + ' FC';
-            html += `<p style="color: gray; font-style: italic; font-size: 0.8em; text-align: right;">(Env. ${conversion})</p>`;
+            html += `<p style="color: gray; font-style: italic; font-size: 0.8em; text-align: right; margin-top: 0;">(Env. ${conversion})</p>`;
         }
 
-        // Bouton Télécharger
-        html += `<button onclick="telechargerUneOperation(${i})" style="background: #2c3e50; color: white; padding: 8px; width: 100%; border-radius: 5px; border: none; margin-top: 10px; cursor: pointer;">📥 Télécharger cette opération (Excel)</button>`;
+        // Bouton PDF individuel
+        html += `<button onclick="telechargerUnPDF('op-${i}', 'Recu_${op.date.replace(/[/: ]/g, '-')}')" style="background: #e74c3c; color: white; padding: 8px; width: 100%; border-radius: 5px; border: none; margin-top: 15px; cursor: pointer; font-weight: bold;">📥 Télécharger ce reçu (PDF)</button>`;
         
         html += `</div>`;
     }
@@ -41,45 +51,37 @@ function vh() {
     }
 }
 
-// --- TÉLÉCHARGEMENT EXCEL (CSV) ---
-function telechargerUneOperation(index) {
-    let operations = JSON.parse(localStorage.getItem('operations')) || [];
-    let op = operations[index];
+// --- LOGIQUE DE TÉLÉCHARGEMENT EN PDF ---
+
+function telechargerUnPDF(idElement, nomFichier) {
+    let element = document.getElementById(idElement);
     
-    let csv = "Produit,Prix,Quantite,Total,Devise\n";
-    op.produits.forEach(p => {
-        csv += `"${p.n}",${p.p},${p.q},${p.totalLigne},${p.devise}\n`;
-    });
-    csv += `\nTOTAL GENERAL,,,${op.total},${op.devise}\n`;
-    
-    let nomFichier = `Operation_${op.date.replace(/[/: ]/g, '-')}.csv`;
-    lancerTelechargement(csv, nomFichier);
+    let options = {
+        margin:       10,
+        filename:     nomFichier + '.pdf',
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2 },
+        jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
+
+    // Générer le PDF
+    html2pdf().set(options).from(element).save();
 }
 
 function telechargerTout() {
-    let operations = JSON.parse(localStorage.getItem('operations')) || [];
-    if (operations.length === 0) { alert("Aucune donnée à télécharger."); return; }
+    let zone = document.getElementById('hist');
+    if (zone.innerHTML.includes("Aucune opération")) { alert("Aucune donnée à télécharger."); return; }
 
-    let csv = "Date,Produit,Prix,Quantite,Total,Devise\n";
-    operations.forEach(op => {
-        op.produits.forEach(p => {
-            csv += `"${op.date}","${p.n}",${p.p},${p.q},${p.totalLigne},${p.devise}\n`;
-        });
-    });
-    
-    lancerTelechargement(csv, `Historique_Complet.csv`);
+    let options = {
+        margin:       10,
+        filename:     'Historique_Complet.pdf',
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2 },
+        jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
+
+    html2pdf().set(options).from(zone).save();
 }
 
-function lancerTelechargement(contenu, nomFichier) {
-    let blob = new Blob([contenu], { type: 'text/csv;charset=utf-8;' });
-    let lien = document.createElement("a");
-    let url = URL.createObjectURL(blob);
-    lien.setAttribute("href", url);
-    lien.setAttribute("download", nomFichier);
-    document.body.appendChild(lien);
-    lien.click();
-    document.body.removeChild(lien);
-}
-
-// Lancer l'affichage au chargement
+// Lancer l'affichage
 ah();

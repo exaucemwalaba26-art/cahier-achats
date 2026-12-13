@@ -1,21 +1,30 @@
-
-
-    
 let operations = JSON.parse(localStorage.getItem('operations')) || [];
 let panier = []; 
 
 function ajout() {
-    let n = document.getElementById('n').value;
-    let p = parseFloat(document.getElementById('p').value);
-    let q = parseInt(document.getElementById('q').value);
-    
-    // On prend la devise choisie en haut du formulaire
-    let deviseChoisie = document.getElementById('devise').value;
+    // --- C'EST ICI LE TEST ---
+    let n = document.getElementById('n');
+    let p = document.getElementById('p');
+    let q = document.getElementById('q');
+    let devise = document.getElementById('devise'); // Vérifie bien que ton select a id="devise"
 
-    if (!n || isNaN(p) || p <= 0) { alert('Remplis bien le produit et le prix'); return; }
+    if (!n || !p || !q || !devise) {
+        alert("ERREUR : Un des champs n'a pas été trouvé dans le HTML (vérifie les id='n', 'p', 'q', 'devise')");
+        return;
+    }
+
+    let nom = n.value;
+    let prix = parseFloat(p.value);
+    let qte = parseInt(q.value);
+    let deviseChoisie = devise.value;
+
+    if (!nom || isNaN(prix) || isNaN(qte) || prix <= 0) { 
+        alert('Remplis bien le produit et le prix'); 
+        return; 
+    }
     
-    let totalLigne = p * q;
-    panier.push({ n, p, q, totalLigne, devise: deviseChoisie });
+    let totalLigne = prix * qte;
+    panier.push({ n: nom, p: prix, q: qte, totalLigne, devise: deviseChoisie });
     
     document.getElementById('n').value = '';
     document.getElementById('p').value = '';
@@ -26,8 +35,8 @@ function ajout() {
 function afficherPanier() {
     let html = '<table><tr><th>Produit</th><th>Prix</th><th>Qté</th><th>Total</th></tr>';
     let totalGeneral = 0;
-    let deviseActuelle = document.getElementById('devise').value;
     let taux = parseFloat(document.getElementById('taux').value) || 0;
+    let deviseActuelle = document.getElementById('devise').value;
 
     panier.forEach(item => {
         totalGeneral += item.totalLigne;
@@ -36,10 +45,8 @@ function afficherPanier() {
     
     document.getElementById('liste').innerHTML = html + '</table>';
     
-    // Affichage du total selon la devise
     let texteTotal = `TOTAL : ${totalGeneral} ${deviseActuelle}`;
     
-    // Si l'utilisateur a mis un taux, on affiche la conversion
     if (taux > 0) {
         if (deviseActuelle === 'FC') {
             texteTotal += `<br><span style="font-size: 0.7em; color: gold;">(Env. ${(totalGeneral / taux).toFixed(2)} $)</span>`;

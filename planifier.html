@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planifier</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        
+        <div class="nav-bar">
+            <a href="index.html" class="nav-btn">Accueil</a>
+            <a href="planifier.html" class="nav-btn">Planifier</a>
+            <a href="historique.html" class="nav-btn">Historique</a>
+        </div>
+
+        <h1>Planifier mes achats</h1>
+        <p class="sous-titre">Ajoutez vos articles, le total se calcule automatiquement</p>
+
+        <div class="input-group">
+            <input type="text" id="n" placeholder="Nom du produit">
+            <input type="number" id="p" placeholder="Prix unitaire">
+            <input type="number" id="q" placeholder="Quantite" value="1">
+            <button onclick="ajout()">Ajouter</button>
+        </div>
+
+        <div id="liste"></div>
+
+        <div id="total">
+            TOTAL : <span id="s">0</span>
+        </div>
+
+        <button onclick="v()" id="btnVider">Nouveau</button>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

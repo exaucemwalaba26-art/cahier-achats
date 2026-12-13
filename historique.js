@@ -1,21 +1,33 @@
-<!-- Champ pour le taux de change -->
-<div style="margin-bottom: 15px; text-align: center; background: #eee; padding: 10px; border-radius: 5px;">
-    <label for="taux" style="font-weight: bold;">Taux du jour (1$ = ? FC) :</label>
-    <input type="number" id="taux" value="2800" style="padding: 5px; width: 100px;">
-</div>
+function ah() {
+    let operations = JSON.parse(localStorage.getItem('operations')) || [];
+    let zone = document.getElementById('hist');
+    let html = '';
 
-<div class="input-group" style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;">
-    <input type="text" id="n" placeholder="Nom du produit" style="width: 100%;">
-    <input type="number" id="p" placeholder="Prix" style="width: 45%;">
-    
-    <!-- Choix de la devise pour ce produit précis -->
-    <select id="devise-produit" style="width: 45%; padding: 8px;">
-        <option value="FC">FC</option>
-        <option value="$">$</option>
-    </select>
-    
-    <input type="number" id="q" placeholder="Qté" value="1" style="width: 100%;">
-    <button onclick="ajout()" style="width: 100%;">Ajouter le produit</button>
-</div>
+    if (operations.length === 0) {
+        zone.innerHTML = '<p>Aucune opération enregistrée pour le moment.</p>';
+        return;
+    }
 
-<button onclick="validerOperation()" style="background: blue; color: white; padding: 10px; width: 100%; margin-top: 10px;">Enregistrer l'opération</button>
+    for (let i = operations.length - 1; i >= 0; i--) {
+        let op = operations[i];
+        html += `<div style="border: 2px solid #2c3e50; margin-bottom: 15px; padding: 10px; border-radius: 8px; background: #f9f9f9;">`;
+        html += `<h4 style="background: #2c3e50; color: white; padding: 5px; margin-top: 0;">Opération du : ${op.date}</h4>`;
+        
+        op.produits.forEach(p => {
+            html += `<p style="margin: 5px 0;">- ${p.n} : ${p.q} x ${p.p} ${p.devise} = ${p.totalLigne} ${p.devise}</p>`;
+        });
+
+        html += `<hr><p style="color: green; font-weight: bold; text-align: right;">TOTAL (converti) : ${op.totalFC} FC</p>`;
+        html += `</div>`;
+    }
+
+    zone.innerHTML = html;
+}
+
+function vh() {
+    if (confirm('Supprimer tout l\'historique ?')) {
+        localStorage.removeItem('operations');
+        ah();
+    }
+}
+ah();

@@ -1,6 +1,7 @@
 function ah() {
     let h = JSON.parse(localStorage.getItem('h')) || [];
     let zone = document.getElementById('hist');
+    let deviseActuelle = localStorage.getItem('maDevise') || 'FC';
     if (h.length === 0) {
         zone.innerHTML = '<p class="message-vide"> Aucun achat</p>';
         return;

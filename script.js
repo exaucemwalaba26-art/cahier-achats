@@ -1,78 +1,60 @@
-
-let a = JSON.parse(localStorage.getItem('a')) || [];
-let deviseActuelle = localStorage.getItem('maDevise') || 'FC';
+let operations = JSON.parse(localStorage.getItem('operations')) || [];
+let panier = []; 
 
 function ajout() {
     let n = document.getElementById('n').value;
     let p = parseFloat(document.getElementById('p').value);
     let q = parseInt(document.getElementById('q').value);
+    let devise = document.getElementById('devise-produit').value;
     
-    if (n === '' || isNaN(p) || isNaN(q) || p <= 0 || q <= 0) {
-        alert('⚠️ Remplis tout !');
-        return;
-    }
+    if (!n || isNaN(p) || p <= 0) { alert('Remplis bien le produit et le prix'); return; }
     
-    let t = p * q;
-    let d = new Date().toLocaleString('fr-FR', {
-        day: '2-digit', month: '2-digit', year: 'numeric',
-        hour: '2-digit', minute: '2-digit', second: '2-digit'
-    });
+    // On calcule le total de la ligne selon sa devise
+    let totalLigne = p * q;
     
-    a.push({ n, p, q, t, d });
-    localStorage.setItem('a', JSON.stringify(a));
-    
-    let h = JSON.parse(localStorage.getItem('h')) || [];
-    h.push({ n, p, q, t, d });
-    localStorage.setItem('h', JSON.stringify(h));
+    panier.push({ n, p, q, totalLigne, devise });
     
     document.getElementById('n').value = '';
     document.getElementById('p').value = '';
     document.getElementById('q').value = '1';
-    
-    f();
+    afficherPanier();
 }
 
-function f() {
-    let total = 0;
-    let html = '<table><tr><th>N°</th><th>Nom</th><th>Prix</th><th>Qté</th><th>Total</th></tr>';
-    
-    if (a.length === 0) {
-        document.getElementById('liste').innerHTML = '<p class="message-vide">Aucun article</p>';
-        document.getElementById('s').innerHTML = '0 ' + deviseActuelle;
-        return;
-    }
-    
-    for (let i = 0; i < a.length; i++) {
-        total += a[i].t;
-        html += `<tr><td>${i + 1}</td><td>${a[i].n}</td><td>${a[i].p} ${deviseActuelle}</td><td>${a[i].q}</td><td>${a[i].t} ${deviseActuelle}</td></tr>`;
-    }
-    
-    html += '</table>';
-    document.getElementById('liste').innerHTML = html;
-    document.getElementById('s').innerHTML = total + " " + deviseActuelle;
-}
+function afficherPanier() {
+    let html = '<table><tr><th>Produit</th><th>Prix</th><th>Qté</th><th>Total</th></tr>';
+    let totalFC = 0;
+    let taux = parseFloat(document.getElementById('taux').value) || 2800;
 
-function v() {
-    if (a.length > 0 && confirm('Supprimer tous les articles ?')) {
-        a = [];
-        localStorage.removeItem('a');
-        f();
-    } else if (a.length === 0) {
-        alert('Déjà vide !');
-    }
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-    const selectDevise = document.getElementById('devise');
-    if (selectDevise) {
-        selectDevise.value = deviseActuelle;
+    panier.forEach(item => {
+        // Conversion automatique pour le total général en FC
+        let montantEnFC = item.devise === '$' ? item.totalLigne * taux : item.totalLigne;
+        totalFC += montantEnFC;
         
-        selectDevise.addEventListener('change', function() {
-            deviseActuelle = this.value;
-            localStorage.setItem('maDevise', deviseActuelle);
-            f();
-        });
-    }
-});
+        html += `<tr><td>${item.n}</td><td>${item.p} ${item.devise}</td><td>${item.q}</td><td>${item.totalLigne} ${item.devise}</td></tr>`;
+    });
+    
+    document.getElementById('liste').innerHTML = html + '</table>';
+    document.getElementById('s').innerHTML = totalFC + " FC"; // Total global converti en FC
+}
 
-f();
+function validerOperation() {
+    if (panier.length === 0) { alert("Panier vide"); return; }
+    
+    let taux = parseFloat(document.getElementById('taux').value) || 2800;
+    let totalFC = 0;
+    
+    panier.forEach(item => {
+        let montantEnFC = item.devise === '$' ? item.totalLigne * taux : item.totalLigne;
+        totalFC += montantEnFC;
+    });
+
+    let dateActuelle = new Date().toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute:'2-digit' });
+    
+    // On sauvegarde TOUTE l'opération (le lot) d'un coup
+    operations.push({ date: dateActuelle, produits: panier, totalFC: totalFC, tauxUtilise: taux });
+    localStorage.setItem('operations', JSON.stringify(operations));
+    
+    panier = []; 
+    afficherPanier();
+    alert("Opération enregistrée avec succès !");
+}

@@ -1,4 +1,7 @@
-let operations = JSON.parse(localStorage.getItem('operations')) || [];
+
+
+    
+    let operations = JSON.parse(localStorage.getItem('operations')) || [];
 let panier = []; 
 
 function ajout() {
@@ -9,9 +12,7 @@ function ajout() {
     
     if (!n || isNaN(p) || p <= 0) { alert('Remplis bien le produit et le prix'); return; }
     
-    // On calcule le total de la ligne selon sa devise
     let totalLigne = p * q;
-    
     panier.push({ n, p, q, totalLigne, devise });
     
     document.getElementById('n').value = '';
@@ -26,19 +27,17 @@ function afficherPanier() {
     let taux = parseFloat(document.getElementById('taux').value) || 2800;
 
     panier.forEach(item => {
-        // Conversion automatique pour le total général en FC
         let montantEnFC = item.devise === '$' ? item.totalLigne * taux : item.totalLigne;
         totalFC += montantEnFC;
-        
         html += `<tr><td>${item.n}</td><td>${item.p} ${item.devise}</td><td>${item.q}</td><td>${item.totalLigne} ${item.devise}</td></tr>`;
     });
     
     document.getElementById('liste').innerHTML = html + '</table>';
-    document.getElementById('s').innerHTML = totalFC + " FC"; // Total global converti en FC
+    document.getElementById('s').innerHTML = totalFC + " FC";
 }
 
 function validerOperation() {
-    if (panier.length === 0) { alert("Panier vide"); return; }
+    if (panier.length === 0) { alert("Le panier est vide !"); return; }
     
     let taux = parseFloat(document.getElementById('taux').value) || 2800;
     let totalFC = 0;
@@ -48,13 +47,19 @@ function validerOperation() {
         totalFC += montantEnFC;
     });
 
-    let dateActuelle = new Date().toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute:'2-digit' });
+    let dateActuelle = new Date().toLocaleString('fr-FR');
     
-    // On sauvegarde TOUTE l'opération (le lot) d'un coup
     operations.push({ date: dateActuelle, produits: panier, totalFC: totalFC, tauxUtilise: taux });
     localStorage.setItem('operations', JSON.stringify(operations));
     
     panier = []; 
     afficherPanier();
     alert("Opération enregistrée avec succès !");
+}
+
+function v() {
+    if (panier.length > 0 && confirm('Vider le panier actuel ?')) {
+        panier = [];
+        afficherPanier();
+    }
 }

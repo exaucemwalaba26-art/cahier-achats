@@ -1,30 +1,16 @@
+
 let operations = JSON.parse(localStorage.getItem('operations')) || [];
 let panier = []; 
 
 function ajout() {
-    // --- C'EST ICI LE TEST ---
-    let n = document.getElementById('n');
-    let p = document.getElementById('p');
-    let q = document.getElementById('q');
-    let devise = document.getElementById('devise'); // Vérifie bien que ton select a id="devise"
-
-    if (!n || !p || !q || !devise) {
-        alert("ERREUR : Un des champs n'a pas été trouvé dans le HTML (vérifie les id='n', 'p', 'q', 'devise')");
-        return;
-    }
-
-    let nom = n.value;
-    let prix = parseFloat(p.value);
-    let qte = parseInt(q.value);
-    let deviseChoisie = devise.value;
-
-    if (!nom || isNaN(prix) || isNaN(qte) || prix <= 0) { 
-        alert('Remplis bien le produit et le prix'); 
-        return; 
-    }
+    let n = document.getElementById('n').value;
+    let p = parseFloat(document.getElementById('p').value);
+    let q = parseInt(document.getElementById('q').value);
+    let devise = document.getElementById('devise').value;
     
-    let totalLigne = prix * qte;
-    panier.push({ n: nom, p: prix, q: qte, totalLigne, devise: deviseChoisie });
+    if (!n || isNaN(p) || isNaN(q) || p <= 0) { alert('⚠️ Remplis correctement le produit et le prix !'); return; }
+    
+    panier.push({ n, p, q, totalLigne: p * q, devise });
     
     document.getElementById('n').value = '';
     document.getElementById('p').value = '';
@@ -33,28 +19,23 @@ function ajout() {
 }
 
 function afficherPanier() {
-    let html = '<table><tr><th>Produit</th><th>Prix</th><th>Qté</th><th>Total</th></tr>';
+    let html = '<table style="width:100%; border-collapse: collapse; margin-top: 15px;"><tr style="background:#2c3e50; color:white;"><th>Produit</th><th>Prix</th><th>Qté</th><th>Total</th></tr>';
     let totalGeneral = 0;
-    let taux = parseFloat(document.getElementById('taux').value) || 0;
     let deviseActuelle = document.getElementById('devise').value;
+    let taux = parseFloat(document.getElementById('taux').value) || 0;
 
     panier.forEach(item => {
         totalGeneral += item.totalLigne;
-        html += `<tr><td>${item.n}</td><td>${item.p} ${item.devise}</td><td>${item.q}</td><td>${item.totalLigne} ${item.devise}</td></tr>`;
+        html += `<tr style="border-bottom: 1px solid #ccc; text-align:center;"><td>${item.n}</td><td>${item.p} ${item.devise}</td><td>${item.q}</td><td>${item.totalLigne} ${item.devise}</td></tr>`;
     });
     
     document.getElementById('liste').innerHTML = html + '</table>';
     
-    let texteTotal = `TOTAL : ${totalGeneral} ${deviseActuelle}`;
-    
+    let texteTotal = `${totalGeneral} ${deviseActuelle}`;
     if (taux > 0) {
-        if (deviseActuelle === 'FC') {
-            texteTotal += `<br><span style="font-size: 0.7em; color: gold;">(Env. ${(totalGeneral / taux).toFixed(2)} $)</span>`;
-        } else {
-            texteTotal += `<br><span style="font-size: 0.7em; color: gold;">(Env. ${(totalGeneral * taux)} FC)</span>`;
-        }
+        let conversion = deviseActuelle === 'FC' ? (totalGeneral / taux).toFixed(2) + ' $' : (totalGeneral * taux) + ' FC';
+        texteTotal += ` <br><span style="font-size: 0.6em; color: gold;">(Env. ${conversion})</span>`;
     }
-    
     document.getElementById('s').innerHTML = texteTotal;
 }
 
@@ -64,11 +45,11 @@ function validerOperation() {
     let taux = parseFloat(document.getElementById('taux').value) || 0;
     let deviseActuelle = document.getElementById('devise').value;
     let totalGeneral = 0;
-    
     panier.forEach(item => { totalGeneral += item.totalLigne; });
 
     let dateActuelle = new Date().toLocaleString('fr-FR');
     
+    // On sauvegarde l'opération complète
     operations.push({ 
         date: dateActuelle, 
         produits: panier, 
@@ -81,4 +62,11 @@ function validerOperation() {
     panier = []; 
     afficherPanier();
     alert("Opération enregistrée avec succès !");
+}
+
+function viderPanier() {
+    if(confirm("Vider le panier actuel ?")) {
+        panier = [];
+        afficherPanier();
+    }
 }

@@ -5,10 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Historique</title>
     <link rel="stylesheet" href="style.css">
+    
+    <!-- C'est la bibliothèque qui crée les PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 </head>
 <body>
     <div class="container">
-        
         <div class="nav-bar">
             <a href="index.html" class="nav-btn">Accueil</a>
             <a href="planifier.html" class="nav-btn">Planifier</a>
@@ -16,13 +18,16 @@
         </div>
 
         <h1>Historique</h1>
-        <p class="sous-titre">Retrouvez tous vos achats enregistres avec leurs dates</p>
+        <p class="sous-titre">Retrouvez tous vos achats enregistrés avec leurs dates</p>
+
+        <!-- Bouton pour tout télécharger -->
+        <button onclick="telechargerTout()" style="background: green; color: white; padding: 10px; width: 100%; margin-bottom: 15px; border-radius: 5px; border: none; font-weight: bold;">📥 Télécharger TOUT l'historique (PDF)</button>
 
         <div id="hist"></div>
 
-        <button onclick="vh()" id="btnViderHistorique">Effacer tout</button>
+        <button onclick="vh()" id="btnViderHistorique" style="background: red; color: white; padding: 10px; width: 100%; border-radius: 5px; border: none; margin-top: 15px;">Effacer tout</button>
     </div>
-
+    
     <script src="historique.js"></script>
 </body>
 </html>

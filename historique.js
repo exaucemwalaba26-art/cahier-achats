@@ -1,42 +1,21 @@
-function ah() {
-    let h = JSON.parse(localStorage.getItem('h')) || [];
-    let zone = document.getElementById('hist');
-    // 1. On récupère la devise
-    let deviseActuelle = localStorage.getItem('maDevise') || 'FC';
+<!-- Champ pour le taux de change -->
+<div style="margin-bottom: 15px; text-align: center; background: #eee; padding: 10px; border-radius: 5px;">
+    <label for="taux" style="font-weight: bold;">Taux du jour (1$ = ? FC) :</label>
+    <input type="number" id="taux" value="2800" style="padding: 5px; width: 100px;">
+</div>
 
-    if (h.length === 0) {
-        zone.innerHTML = '<p class="message-vide"> Aucun achat</p>';
-        return;
-    }
+<div class="input-group" style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;">
+    <input type="text" id="n" placeholder="Nom du produit" style="width: 100%;">
+    <input type="number" id="p" placeholder="Prix" style="width: 45%;">
+    
+    <!-- Choix de la devise pour ce produit précis -->
+    <select id="devise-produit" style="width: 45%; padding: 8px;">
+        <option value="FC">FC</option>
+        <option value="$">$</option>
+    </select>
+    
+    <input type="number" id="q" placeholder="Qté" value="1" style="width: 100%;">
+    <button onclick="ajout()" style="width: 100%;">Ajouter le produit</button>
+</div>
 
-    let html = '';
-    let total = 0;
-
-    for (let i = h.length - 1; i >= 0; i--) {
-        let e = h[i];
-        total += e.t;
-        
-        html += `<div class="historique-item">
-            <div><span>${e.n}</span> <span style="color:gray; margin-left:10px;">
-            ${e.q} x ${e.p} ${deviseActuelle}</span></div> 
-            
-            <div><span style="color:green; font-weight:bold;">
-            ${e.t} ${deviseActuelle}</span> <span style="color:gray; font-size:0.9em;"> 
-            ${e.d}</span></div>
-        </div>`;
-    }
-
-    html += `<div style="background:darkblue; color:gold; padding:15px; border-radius:8px; text-align:center; font-size:1.5em; margin-top:20px;">
-        TOTAL GLOBAL : ${total} ${deviseActuelle}</div>`; 
-
-    zone.innerHTML = html;
-}
-
-function vh() {
-    if (confirm('Supprimer tout l\'historique ?')) {
-        localStorage.removeItem('h');
-        ah();
-    }
-}
-
-ah();
+<button onclick="validerOperation()" style="background: blue; color: white; padding: 10px; width: 100%; margin-top: 10px;">Enregistrer l'opération</button>

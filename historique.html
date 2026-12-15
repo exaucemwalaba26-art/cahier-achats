@@ -5,8 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Historique</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2c3e50">
     
-    <!-- C'est la bibliothèque qui crée les PDF -->
+    
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 </head>
 <body>
@@ -20,7 +22,7 @@
         <h1>Historique</h1>
         <p class="sous-titre">Retrouvez tous vos achats enregistrés avec leurs dates</p>
 
-        <!-- Bouton pour tout télécharger -->
+        
         <button onclick="telechargerTout()" style="background: green; color: white; padding: 10px; width: 100%; margin-bottom: 15px; border-radius: 5px; border: none; font-weight: bold;">📥 Télécharger TOUT l'historique (PDF)</button>
 
         <div id="hist"></div>
@@ -29,5 +31,10 @@
     </div>
     
     <script src="historique.js"></script>
+    <script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
 </body>
 </html>
